@@ -346,6 +346,31 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 .av{font:500 13px var(--m);text-align:right;color:var(--ink)}
 @media(max-width:960px){.ar2{grid-template-columns:118px minmax(0,1fr) 42px}.charts{grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0 10px}.bars{height:112px;gap:4px}.chart{padding:15px 16px}.an small{display:none}}
 :fullscreen .dragbar{display:none}
+
+/* ---- sin barra de desplazamiento; la rueda sigue funcionando ---- */
+html,body,*{scrollbar-width:none}
+::-webkit-scrollbar{width:0;height:0;display:none}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.hint{display:none}
+@media(hover:hover) and (pointer:fine){.hint{display:inline}}
+/* ---- acabado ---- */
+body{background:radial-gradient(1200px 600px at 70% -10%,rgba(130,185,230,.045),transparent 60%),radial-gradient(900px 500px at 0% 100%,rgba(217,119,87,.035),transparent 60%),var(--bg);background-attachment:fixed}
+.side{background:linear-gradient(180deg,#0b0c10,#08090c);box-shadow:inset -1px 0 0 rgba(255,255,255,.02)}
+.nav a{position:relative;transition:background-color .18s ease,color .18s ease}
+.nav a:hover{background:rgba(236,237,241,.04);color:var(--ink)}
+.nav a.on{background:linear-gradient(90deg,rgba(236,237,241,.07),rgba(236,237,241,.025));box-shadow:inset 0 0 0 1px var(--ln2)}
+.nav a.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#ffc2ab,#D97757)}
+.row{position:relative}
+.row:not(.hd):hover{background:rgba(236,237,241,.025)}
+.row.on{background:linear-gradient(90deg,rgba(217,119,87,.08),rgba(236,237,241,.02) 40%)}
+.row.on::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:2px;background:#D97757}
+.idea{background:linear-gradient(180deg,#0d0f13,#0a0b0e);box-shadow:inset 0 1px 0 rgba(255,255,255,.035);transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.idea:hover{border-color:var(--ln2);transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 40px -24px rgba(0,0,0,.9)}
+.tile,.chart{transition:border-color .2s ease,box-shadow .2s ease}
+.tile:hover,.chart:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 40px -26px rgba(0,0,0,.9)}
+h1,h2{letter-spacing:-.025em}
+::selection{background:rgba(217,119,87,.35);color:#fff}
 </style>
 </head>
 <body>
@@ -396,7 +421,7 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 
    <div class="uni" id="galaxia">
     <canvas id="u" aria-label="Galaxia de proyectos: cada sistema es un proyecto y cada punto uno de sus pasos"></canvas>
-    <div class="tl"><b>Galaxia</b><small>cada punto es un paso</small></div>
+    <div class="tl"><b>Galaxia</b><small>cada punto es un paso<span class="hint"> · Ctrl + rueda para zoom</span></small></div>
     <div class="tr">
      <button class="ib" type="button" id="bReset" aria-label="Restablecer vista"><svg class="ic"><use href="#i-reset"/></svg><span>Restablecer</span></button>
      <button class="ib" type="button" id="bFocus" aria-label="Enfoque"><svg class="ic"><use href="#i-focus"/></svg><span>Enfoque (F)</span></button>
@@ -522,7 +547,7 @@ window.claude={use:async n=>n==='db'?db:null};window.BAUL_DESKTOP=true;})();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY=864e5,now=()=>Date.now();
-const APP_VER=5; // súbelo y escribe meta/app.v en la base de datos en cada cambio
+const APP_VER=6; // súbelo y escribe meta/app.v en la base de datos en cada cambio
 const LOGO=`<svg class="logo" aria-hidden="true" viewBox="0 0 1024 1024"><defs><radialGradient id="lgbg" cx="38%" cy="22%" r="95%"><stop offset="0" stop-color="#1d1e24"/><stop offset=".55" stop-color="#0c0d10"/><stop offset="1" stop-color="#050506"/></radialGradient><linearGradient id="lgink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd2da"/></linearGradient><linearGradient id="lgsp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A184"/><stop offset="1" stop-color="#C9603F"/></linearGradient><radialGradient id="lggl"><stop offset="0" stop-color="#D97757" stop-opacity=".32"/><stop offset="1" stop-color="#D97757" stop-opacity="0"/></radialGradient><linearGradient id="lghi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#lgbg)"/><rect width="1024" height="1024" fill="url(#lghi)"/><g transform="translate(512 512) scale(.8) translate(-512 -512)"><g transform="translate(6 -28)"><circle cx="840" cy="540" r="190" fill="url(#lggl)"/><g fill="none" stroke="url(#lgink)" stroke-width="86"><path d="M318 307V635A95 95 0 0 1 128 635" stroke-linecap="butt"/><path d="M781.2 412.9A190 190 0 1 0 781.2 667.1" stroke-linecap="butt"/></g><g transform="translate(840 540)" fill="url(#lgsp)" stroke="url(#lgsp)" stroke-width="6" stroke-linejoin="round"><path transform="rotate(0)" d="M-16.0 0 L0 -96 L16.0 0 Z"/><path transform="rotate(45)" d="M-13.0 0 L0 -72 L13.0 0 Z"/><path transform="rotate(90)" d="M-16.0 0 L0 -96 L16.0 0 Z"/><path transform="rotate(135)" d="M-13.0 0 L0 -72 L13.0 0 Z"/><path transform="rotate(180)" d="M-16.0 0 L0 -96 L16.0 0 Z"/><path transform="rotate(225)" d="M-13.0 0 L0 -72 L13.0 0 Z"/><path transform="rotate(270)" d="M-16.0 0 L0 -96 L16.0 0 Z"/><path transform="rotate(315)" d="M-13.0 0 L0 -72 L13.0 0 Z"/><circle r="20" stroke="none"/></g></g></g></svg>`;
 document.querySelectorAll('.lgo').forEach((e,i)=>e.innerHTML=LOGO.replace(/lg(bg|ink|sp|gl|hi)/g,'lg$1'+i));
 const AREAS={cr:['Creación','#e9a07c'],te:['Tecnología','#82b9e6'],es:['Estudio','#dcc47e'],di:['Dinero','#8fd3a9']};
@@ -944,7 +969,7 @@ const U=(()=>{
   if(performance.now()-lastT>80)vyaw=0;
   if(e.type==='pointerup'&&was&&moved<6){vyaw=0;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;for(const h of hits){const d=Math.hypot(h.x-x,h.y-y);if(d<h.r&&d<bd){bd=d;best=h}}if(best)pick(best.id)}};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
- cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(2.8,zoom*Math.exp(-e.deltaY*.0012)));dirty=true},{passive:false});
+ cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!document.body.classList.contains('focus'))return;e.preventDefault();zoom=Math.max(.55,Math.min(2.8,zoom*Math.exp(-e.deltaY*.0012)));dirty=true},{passive:false});
  const ro=new ResizeObserver(size);ro.observe(cv);
  const vo=new IntersectionObserver(es=>{vis=es[0].isIntersecting&&!document.hidden});vo.observe(cv);
  document.addEventListener('visibilitychange',()=>{vis=!document.hidden});
