@@ -538,7 +538,7 @@ h1,h2{letter-spacing:-.025em}
  </div>
 </aside>
 <dialog id="dlg"><p id="dlgT" style="margin-top:0">¿Eliminar este proyecto?</p><div class="acts"><button class="btn" id="dNo" type="button">Cancelar</button><button class="btn warn" id="dYes" type="button">Eliminar</button></div></dialog>
-<dialog id="pm" aria-labelledby="pmT"><h3 id="pmT">Prompt listo</h3><p class="sub" id="pmS"></p><textarea id="pmX" readonly aria-label="Prompt para Claude"></textarea><div class="acts"><a class="btn pri" id="pmCode" href="https://claude.ai/code" target="_blank" rel="noopener"><svg class="ic"><use href="#i-spark"/></svg>Copiar y abrir Claude Code</a><a class="btn cl" id="pmChat" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir en un chat de Claude</a><button class="btn" type="button" id="pmCopy">Copiar</button><button class="btn" type="button" id="pmClose">Cerrar</button></div><ol><li><b>Claude Code:</b> se abre en la carpeta del proyecto con el prompt.</li><li><b>Chat:</b> se abre con el prompt ya escrito.</li><li>Al terminar, Claude Code (en este computador) marca el paso en Baúl solo, o tú tocas la casilla.</li></ol></dialog>
+<dialog id="pm" aria-labelledby="pmT"><h3 id="pmT">Prompt listo</h3><p class="sub" id="pmS"></p><textarea id="pmX" readonly aria-label="Prompt para Claude"></textarea><div class="acts"><button class="btn pri" type="button" id="pmCode"><svg class="ic"><use href="#i-spark"/></svg>Abrir en Claude Code</button><a class="btn cl" id="pmChat" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir en un chat de Claude</a><button class="btn" type="button" id="pmCopy">Copiar</button><button class="btn" type="button" id="pmClose">Cerrar</button></div><ol><li><b>Claude Code:</b> se abre una ventana en la carpeta del proyecto y Claude empieza con este prompt (también queda copiado).</li><li><b>Chat:</b> se abre con el prompt ya escrito.</li><li>Al terminar, Claude Code (en este computador) marca el paso en Baúl solo, o tú tocas la casilla.</li></ol></dialog>
 <div class="upd" id="upd" hidden role="status"><span><b>Hay una nueva versión de Baúl</b><small id="updN"></small></span><button class="btn pri sm" type="button" id="updB">Actualizar app</button></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -757,10 +757,10 @@ ${s.map((y,k)=>`${k+1}. ${y.t}`).join('\n')||'Propón tú 5 pasos.'}
 ## Al terminar el paso 1
 ${syncRule(p,0,s.length||5)}`}
 const chatUrl=t=>'https://claude.ai/new?q='+encodeURIComponent(t.length>6000?t.slice(0,6000):t);
-function openPrompt(t,title,sub){if(window.BAUL_DESKTOP){runCC(t,window._pmP);return}$('pmT').textContent=title;$('pmS').textContent=sub;$('pmX').value=t;$('pmChat').href=chatUrl(t);$('pm').showModal();$('pmX').scrollTop=0}
+function openPrompt(t,title,sub){$('pmT').textContent=title;$('pmS').textContent=sub;$('pmX').value=t;$('pmChat').href=chatUrl(t);$('pm').showModal();$('pmX').scrollTop=0}
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const x=$('pmX');x.focus();x.select();try{return document.execCommand('copy')}catch(_){return false}}}
 $('pmCopy').addEventListener('click',async()=>toast(await copyTxt($('pmX').value)?'Prompt copiado':'Selecciona el texto y cópialo'));
-$('pmCode').addEventListener('click',()=>{copyTxt($('pmX').value).then(ok=>toast(ok?'Prompt copiado: pégalo en Claude Code':'Copia el texto y pégalo en Claude Code'))});
+$('pmCode').addEventListener('click',()=>{if(window.BAUL_DESKTOP){runCC($('pmX').value,window._pmP);return}copyTxt($('pmX').value).then(ok=>toast(ok?'Prompt copiado: pégalo en Claude Code':'Copia el texto y pégalo en Claude Code'))});
 $('pmClose').addEventListener('click',()=>$('pm').close());
 $('pm').addEventListener('click',e=>{if(e.target===$('pm'))$('pm').close()});
 function launchStep(p,i){window._pmP=p;const s=steps(p);if(!s[i])return;s[i].doing=now();p.steps=s;if(p.status==='Idea'||p.status==='Pausado')p.status='En curso';p.next=s[i].t;touch(p,100);render();openPrompt(stepPrompt(p,i),`Paso ${i+1}: ${s[i].t}`,`Prompt preparado para ${p.name}. Lo marqué “en curso”; se pondrá como hecho cuando Claude lo actualice o cuando toques la casilla.`)}
@@ -1037,10 +1037,11 @@ $('updB').addEventListener('click',async()=>{$('updB').disabled=true;$('updB').t
 window.baul?.onUpdate?.(i=>{$('updN').textContent=String(i.note||'').slice(0,90);$('upd').hidden=false});
 /* ---------- Claude Code (escritorio) ---------- */
 async function runCC(t,p){
- try{await navigator.clipboard.writeText(t)}catch(e){}
- await window.baul.runClaude({cwd:p?.dir||'',prompt:t});
- toast(p?.dir?'Abriendo Claude Code en '+p.dir.split(/[\\/]/).pop()+'…':'Abriendo Claude Code… (vincula una carpeta al proyecto para abrirlo ahí)');
+ let r=null;try{r=await window.baul.runClaude({cwd:p?.dir||'',prompt:t})}catch(e){r={ok:false,error:String(e&&e.message||e)}}
+ if(r&&r.ok){$('pm').open&&$('pm').close();toast(p?.dir?'Abriendo Claude Code en '+p.dir.split(/[\\/]/).pop()+'…':'Abriendo Claude Code… El prompt también quedó copiado')}
+ else toast('No pude abrir Claude Code'+(r&&r.error?': '+r.error:'')+'. El prompt quedó copiado.');
 }
+function askCC(t,title,sub,p){window._pmP=p||null;openPrompt(t,title,sub)}
 let CC=[];
 async function scanCC(){if(!window.baul?.scanClaude)return;const r=await window.baul.scanClaude();CC=r.items||[];autoAdd();drawCC(r.ok)}
 // Cada carpeta nueva de Claude Code entra sola a Baúl como proyecto, ya vinculada
@@ -1072,20 +1073,20 @@ if(window.BAUL_DESKTOP){
  const DP=()=>window.BAUL_DATA_PATH||'%APPDATA%\\Baul\\baul-datos.json';
  $('bGen').hidden=false;$('bRec').hidden=false;
  $('bGen').addEventListener('click',()=>{if(sample)return;const have=IDEAS.map(i=>i.title).concat(P.map(p=>p.name)).join('; ');
-  runCC(`Actúa como estratega de negocios digitales y creación de contenido.
+  askCC(`Actúa como estratega de negocios digitales y creación de contenido.
 Mis proyectos actuales: ${projSummary()}.
 Propón 3 proyectos NUEVOS, realistas y de bajo costo para ganar ${GOALS[goal][1]}. Aprovecha mis habilidades y proyectos actuales. No repitas: ${have}.
 Para cada uno: título profesional (máx. 48 caracteres), por qué funciona (máx. 150), área (${AREA_TXT}) y 5 pasos concretos en orden (máx. 70 caracteres cada uno).
-Después agrégalos a mi app Baúl: abre el archivo ${DP()} (JSON) y dentro de "ideas" crea 3 entradas nuevas con id único ("i" + milisegundos actuales + número), cada una con "goal": "${goal}", "title", "pitch", "area", "steps" (arreglo de textos), "src": "claude" y "created" (milisegundos actuales). No cambies nada más y guarda el archivo como JSON válido: Baúl se actualiza sola. Al final muéstrame las 3 ideas.`,null)});
+Después agrégalos a mi app Baúl: abre el archivo ${DP()} (JSON) y dentro de "ideas" crea 3 entradas nuevas con id único ("i" + milisegundos actuales + número), cada una con "goal": "${goal}", "title", "pitch", "area", "steps" (arreglo de textos), "src": "claude" y "created" (milisegundos actuales). No cambies nada más y guarda el archivo como JSON válido: Baúl se actualiza sola. Al final muéstrame las 3 ideas.`,'3 ideas nuevas con Claude','Claude Code propone 3 proyectos y los agrega a tu Baúl.',null)});
  $('bRec').addEventListener('click',()=>{if(sample)return;const p=cur();if(!p)return;const s=steps(p),recs=Array.isArray(p.recs)?p.recs:[];
-  runCC(`Actúa como ${ROLE[p.area]||ROLE.te} y mentor de este proyecto.
+  askCC(`Actúa como ${ROLE[p.area]||ROLE.te} y mentor de este proyecto.
 Proyecto: "${p.name}" (área ${(AREAS[p.area]||AREAS.cr)[0]}, estado ${p.status}).
 ${p.notes?'Contexto: '+p.notes:''}
 Pasos hechos: ${s.filter(x=>x.done).map(x=>x.t).join('; ')||'ninguno'}.
 Pendientes: ${s.filter(x=>!x.done).map(x=>x.t).join('; ')||'ninguno'}.
 ${p.dir?'Revisa primero la carpeta del proyecto (estás en ella) para basarte en lo que realmente hay.':''}
 Dame 3 recomendaciones nuevas, concretas y accionables para mejorar y hacer crecer este proyecto (máx. 150 caracteres cada una), sin repetir: ${recs.join('; ')||'ninguna'}.
-Después agrégalas a mi app Baúl: en el archivo ${DP()} (JSON), en projects["${p.id}"].recs ponlas al inicio del arreglo y actualiza "updated" (milisegundos actuales). No cambies nada más y guarda el archivo como JSON válido.`,p)});
+Después agrégalas a mi app Baúl: en el archivo ${DP()} (JSON), en projects["${p.id}"].recs ponlas al inicio del arreglo y actualiza "updated" (milisegundos actuales). No cambies nada más y guarda el archivo como JSON válido.`,'Recomendaciones para '+p.name,'Claude Code revisa el proyecto y agrega 3 recomendaciones nuevas.',p)});
 }
 
 /* ---------- app de escritorio ---------- */
