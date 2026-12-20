@@ -381,7 +381,7 @@ h1,h2{letter-spacing:-.025em}
 .ghint{position:absolute;left:50%;bottom:52px;transform:translate(-50%,6px);z-index:3;padding:9px 14px;border-radius:11px;background:rgba(14,15,20,.88);border:1px solid var(--ln2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;color:var(--ink);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .ghint.on{opacity:1;transform:translate(-50%,0)}
 @media(hover:none),(pointer:coarse){.zm,.ghint{display:none}}
-</style>
+.chk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:2px 0 10px;padding:8px 10px;border:0;border-radius:10px;background:none;color:var(--fa);font:11px var(--m);text-align:left;cursor:pointer}.chk b{font:500 12.5px Geist,system-ui,sans-serif;color:var(--mu)}.chk:hover{background:rgba(236,237,241,.04)}.chk:hover b{color:var(--ink)}</style>
 </head>
 <body>
 <div class="dragbar"><b>Baúl</b><span id="dbTag">· tus proyectos</span></div>
@@ -1090,7 +1090,7 @@ Después agrégalas a mi app Baúl: en el archivo ${DP()} (JSON), en projects["$
 
 /* ---------- app de escritorio ---------- */
 (async()=>{
- if(window.BAUL_DESKTOP){const b=$('bInst');b.hidden=false;b.querySelector('span').textContent='Carpeta de datos';b.title='Abrir la carpeta donde Baúl guarda tus proyectos';b.onclick=()=>window.baul.openDataFolder();return}
+ if(window.BAUL_DESKTOP){const b=$('bInst');b.hidden=false;b.querySelector('span').textContent='Carpeta de datos';b.title='Abrir la carpeta donde Baúl guarda tus proyectos';b.onclick=()=>window.baul.openDataFolder();if(!$('bChk')){const c=document.createElement('button');c.type='button';c.id='bChk';c.className='chk';c.innerHTML='<span id="vLab">Baúl</span><b>Buscar actualizaciones</b>';b.after(c);window.baul.info?.().then(i=>{$('vLab').textContent='v'+i.version+' · interfaz '+i.ui});c.onclick=async()=>{const bb=c.querySelector('b');bb.textContent='Buscando…';const r=await window.baul.checkUpdate?.();bb.textContent='Buscar actualizaciones';if(!r)return;if(r.status==='available'){$('updN').textContent=String(r.note||'').slice(0,90);$('upd').hidden=false}else if(r.status==='latest')toast('Ya tienes la última versión');else toast('No pude conectarme para buscar actualizaciones')}}return}
  let dk=null;try{dk=await window.claude?.use?.('desktop')}catch(e){}
  if(!dk)return;
  if(dk.window){ // dentro de la app instalada
