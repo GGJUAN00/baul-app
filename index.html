@@ -371,6 +371,16 @@ body{background:radial-gradient(1200px 600px at 70% -10%,rgba(130,185,230,.045),
 .tile:hover,.chart:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 40px -26px rgba(0,0,0,.9)}
 h1,h2{letter-spacing:-.025em}
 ::selection{background:rgba(217,119,87,.35);color:#fff}
+
+/* ---- zoom de la galaxia ---- */
+.zm{display:inline-flex;gap:0}
+.zm .ib{width:38px;padding:0;justify-content:center;font-size:18px;line-height:1}
+.zm .ib:first-child{border-radius:11px 0 0 11px;border-right-width:0}
+.zm .ib:last-child{border-radius:0 11px 11px 0}
+.uni.act{border-color:rgba(130,185,230,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 0 3px rgba(130,185,230,.08),0 30px 80px -40px rgba(0,0,0,.9)}
+.ghint{position:absolute;left:50%;bottom:52px;transform:translate(-50%,6px);z-index:3;padding:9px 14px;border-radius:11px;background:rgba(14,15,20,.88);border:1px solid var(--ln2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;color:var(--ink);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.ghint.on{opacity:1;transform:translate(-50%,0)}
+@media(hover:none),(pointer:coarse){.zm,.ghint{display:none}}
 </style>
 </head>
 <body>
@@ -421,8 +431,9 @@ h1,h2{letter-spacing:-.025em}
 
    <div class="uni" id="galaxia">
     <canvas id="u" aria-label="Galaxia de proyectos: cada sistema es un proyecto y cada punto uno de sus pasos"></canvas>
-    <div class="tl"><b>Galaxia</b><small>cada punto es un paso<span class="hint"> · Ctrl + rueda para zoom</span></small></div>
+    <div class="tl"><b>Galaxia</b><small>cada punto es un paso<span class="hint"> · clic y rueda para zoom</span></small></div>
     <div class="tr">
+     <span class="zm"><button class="ib" type="button" id="bZo" aria-label="Alejar galaxia">−</button><button class="ib" type="button" id="bZi" aria-label="Acercar galaxia">+</button></span>
      <button class="ib" type="button" id="bReset" aria-label="Restablecer vista"><svg class="ic"><use href="#i-reset"/></svg><span>Restablecer</span></button>
      <button class="ib" type="button" id="bFocus" aria-label="Enfoque"><svg class="ic"><use href="#i-focus"/></svg><span>Enfoque (F)</span></button>
      <button class="ib" type="button" id="bCust" aria-label="Personalizar" aria-expanded="false"><svg class="ic"><use href="#i-tune"/></svg><span>Personalizar</span></button>
@@ -440,6 +451,7 @@ h1,h2{letter-spacing:-.025em}
      <div class="acts" style="margin-top:8px"><button class="btn" type="button" id="cDef" style="width:100%">Valores por defecto</button></div>
     </div>
     <div class="bl" id="cnt"></div>
+    <div class="ghint" id="ghint" aria-hidden="true">Haz clic en la galaxia para hacer zoom con la rueda</div>
     <div class="br lg"><span><i class="h"></i>paso hecho</span><span><i class="p"></i>pendiente</span><span><i class="e"></i>estela</span></div>
    </div>
 
@@ -547,7 +559,7 @@ window.claude={use:async n=>n==='db'?db:null};window.BAUL_DESKTOP=true;})();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY=864e5,now=()=>Date.now();
-const APP_VER=6; // súbelo y escribe meta/app.v en la base de datos en cada cambio
+const APP_VER=7; // súbelo y escribe meta/app.v en la base de datos en cada cambio
 const LOGO=`<svg class="logo" aria-hidden="true" viewBox="0 0 1024 1024"><defs><radialGradient id="lgbg" cx="38%" cy="22%" r="95%"><stop offset="0" stop-color="#1d1e24"/><stop offset=".55" stop-color="#0c0d10"/><stop offset="1" stop-color="#050506"/></radialGradient><linearGradient id="lgink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd2da"/></linearGradient><linearGradient id="lgsp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A184"/><stop offset="1" stop-color="#C9603F"/></linearGradient><radialGradient id="lggl"><stop offset="0" stop-color="#D97757" stop-opacity=".32"/><stop offset="1" stop-color="#D97757" stop-opacity="0"/></radialGradient><linearGradient id="lghi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#lgbg)"/><rect width="1024" height="1024" fill="url(#lghi)"/><g transform="translate(512 512) scale(.8) translate(-512 -512)"><g transform="translate(6 -28)"><circle cx="840" cy="540" r="190" fill="url(#lggl)"/><g fill="none" stroke="url(#lgink)" stroke-width="86"><path d="M318 307V635A95 95 0 0 1 128 635" stroke-linecap="butt"/><path d="M781.2 412.9A190 190 0 1 0 781.2 667.1" stroke-linecap="butt"/></g><g transform="translate(840 540)" fill="url(#lgsp)" stroke="url(#lgsp)" stroke-width="6" stroke-linejoin="round"><path transform="rotate(0)" d="M-16.0 0 L0 -96 L16.0 0 Z"/><path transform="rotate(45)" d="M-13.0 0 L0 -72 L13.0 0 Z"/><path transform="rotate(90)" d="M-16.0 0 L0 -96 L16.0 0 Z"/><path transform="rotate(135)" d="M-13.0 0 L0 -72 L13.0 0 Z"/><path transform="rotate(180)" d="M-16.0 0 L0 -96 L16.0 0 Z"/><path transform="rotate(225)" d="M-13.0 0 L0 -72 L13.0 0 Z"/><path transform="rotate(270)" d="M-16.0 0 L0 -96 L16.0 0 Z"/><path transform="rotate(315)" d="M-13.0 0 L0 -72 L13.0 0 Z"/><circle r="20" stroke="none"/></g></g></g></svg>`;
 document.querySelectorAll('.lgo').forEach((e,i)=>e.innerHTML=LOGO.replace(/lg(bg|ink|sp|gl|hi)/g,'lg$1'+i));
 const AREAS={cr:['Creación','#e9a07c'],te:['Tecnología','#82b9e6'],es:['Estudio','#dcc47e'],di:['Dinero','#8fd3a9']};
@@ -958,6 +970,13 @@ const U=(()=>{
  }
  // input: drag with inertia, pinch and wheel zoom
  const ptr=new Map();let drag=null,moved=0,pinch=null,lastX=0,lastT=0;
+ // la galaxia se activa al hacer clic: entonces la rueda hace zoom; al salir con el mouse, la rueda vuelve a mover la página
+ let act=false,ghT=0;const uni=cv.closest('.uni');
+ const setAct=v=>{act=v;uni.classList.toggle('act',v)};
+ function ghint(){const h=$('ghint');if(!h||act)return;h.classList.add('on');clearTimeout(ghT);ghT=setTimeout(()=>h.classList.remove('on'),1600)}
+ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')setAct(true)});
+ uni.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')setAct(false)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&act)setAct(false)});
  cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);
   if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:zoom};drag=null;return}
   drag={x:e.clientX,y:e.clientY,yaw,pitch};moved=0;vyaw=0;lastX=e.clientX;lastT=performance.now();cv.classList.add('drag')});
@@ -969,7 +988,7 @@ const U=(()=>{
   if(performance.now()-lastT>80)vyaw=0;
   if(e.type==='pointerup'&&was&&moved<6){vyaw=0;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;for(const h of hits){const d=Math.hypot(h.x-x,h.y-y);if(d<h.r&&d<bd){bd=d;best=h}}if(best)pick(best.id)}};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
- cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!document.body.classList.contains('focus'))return;e.preventDefault();zoom=Math.max(.55,Math.min(2.8,zoom*Math.exp(-e.deltaY*.0012)));dirty=true},{passive:false});
+ cv.addEventListener('wheel',e=>{if(!act&&!e.ctrlKey&&!document.body.classList.contains('focus')){ghint();return}e.preventDefault();zoom=Math.max(.55,Math.min(2.8,zoom*Math.exp(-e.deltaY*.0012)));dirty=true},{passive:false});
  const ro=new ResizeObserver(size);ro.observe(cv);
  const vo=new IntersectionObserver(es=>{vis=es[0].isIntersecting&&!document.hidden});vo.observe(cv);
  document.addEventListener('visibilitychange',()=>{vis=!document.hidden});
@@ -977,7 +996,7 @@ const U=(()=>{
  return {
   start(){born=performance.now();nextMet=born+5000;dirty=true},
   sync(){if(nodes.length!==P.length||nodes.some((n,i)=>n.id!==P[i].id))build();else{nodes.forEach((n,i)=>n.p=P[i]);dirty=true}},
-  rebuild(){build()},reset(){yaw=.5;pitch=W<560?1.02:.62;zoom=1;auto=0;vyaw=0;dirty=true},mark(){dirty=true},
+  zoomBy(f){zoom=Math.max(.55,Math.min(2.8,zoom*f));dirty=true},rebuild(){build()},reset(){yaw=.5;pitch=W<560?1.02:.62;zoom=1;auto=0;vyaw=0;dirty=true},mark(){dirty=true},
   pulse(id){pulses.push({id,t0:performance.now()});dirty=true},burst(id){bursts.push({id,t0:performance.now()});dirty=true}
  };
 })();
@@ -1000,6 +1019,7 @@ $('bCust').addEventListener('click',()=>{const p=$('pop');p.hidden=!p.hidden;$('
 $('bReset').addEventListener('click',()=>U.reset());
 const focusMode=()=>{document.body.classList.toggle('focus');$('galaxia').scrollIntoView({block:'start'});setTimeout(()=>U.mark(),50)};
 $('bFocus').addEventListener('click',focusMode);
+$('bZi').addEventListener('click',()=>U.zoomBy(1.25));$('bZo').addEventListener('click',()=>U.zoomBy(.8));
 addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!/input|textarea|select/i.test(document.activeElement?.tagName||''))focusMode()});
 drawCfg();
 
